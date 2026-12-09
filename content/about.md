@@ -37,7 +37,7 @@ I started as a web designer and drifted into development from there. From **2021
 
 2021 was also the year I went all-in on **Node**. I slowly dropped **PHP** in favour of lean backends - [Nitro](https://nitro.build/) and [Hono](https://hono.dev/) - and sometimes just [Nuxt](https://nuxt.com/) for the whole thing, backend and frontend in one place.
 
-The stack I keep coming back to is the one behind [Libris](https://codeberg.org/RazorSiM/Libris), my self-hosted book manager: **Vue 3** on the front, **Hono** with `zod-openapi` on the back, **Postgres** and **Drizzle** underneath, **BullMQ** and **Redis** for the background jobs, all in a **pnpm** monorepo running on [**Vite+**](https://viteplus.dev/). Typed end to end, no framework doing more than it needs to. That's the sweet spot for me.
+The stack I keep coming back to is the one behind [Libris](https://github.com/RazorSiM/libris), my self-hosted book manager: **Vue 3** on the front, **Hono** with `zod-openapi` on the back, **Postgres** and **Drizzle** underneath, **BullMQ** and **Redis** for the background jobs, all in a **pnpm** monorepo running on [**Vite+**](https://viteplus.dev/). Typed end to end, no framework doing more than it needs to. That's the sweet spot for me.
 
 > Why the obsession keyboards and keycaps?
 

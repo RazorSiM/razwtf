@@ -46,7 +46,7 @@ export default defineNuxtConfig({
           // four flavours (see ARCHITECTURE.md). This also fixes the comment
           // token, which was 3.49:1 under dracula and is 5.81:1 here.
           theme: 'catppuccin-mocha',
-          langs: ['bash', 'css', 'javascript', 'typescript', 'vue', 'markdown', 'kotlin'],
+          langs: ['bash', 'css', 'javascript', 'typescript', 'vue', 'markdown', 'kotlin', 'rust', 'sql'],
         },
       },
     },
