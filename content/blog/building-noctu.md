@@ -22,7 +22,7 @@ height: 500
 
 ## Why I needed a companion for Libris
 
-I already had the server side sorted. A while back I built [Libris](https://codeberg.org/RazorSiM/Libris), my self-hosted book manager in Node, Hono, Vue, Postgres, and Redis, and recently I moved my daily setup over to [libris-rs](https://github.com/RazorSiM/libris-rs), the Rust rewrite that compiles into one container with Postgres as the only dependency.
+I already had the server side sorted. A while back I built [Libris](https://github.com/RazorSiM/libris), my self-hosted book manager in Node, Hono, Vue, Postgres, and Redis, and recently I moved my daily setup over to [libris-rs](https://github.com/RazorSiM/libris-rs), the Rust rewrite that compiles into one container with Postgres as the only dependency.
 
 Both expose my library over `/opds` and sync reading progress over `/kosync`. On my **PocketBook Era** running KOReader that works out of the box.
 
