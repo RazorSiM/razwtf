@@ -95,9 +95,30 @@ onMounted(() => {
   useEventListener('resize', onScroll, { passive: true })
 })
 
+const SITE_ORIGIN = 'https://raz.wtf'
+
+const coverUrl = computed(() => {
+  const cover = page.value?.cover
+  if (!cover) return undefined
+  return /^https?:\/\//.test(cover) ? cover : `${SITE_ORIGIN}${cover.startsWith('/') ? cover : `/${cover}`}`
+})
+
 useSeoMeta({
   title: () => `${page.value?.title} · raz.wtf`,
   description: () => page.value?.description ?? '',
+  ogType: 'article',
+  ogTitle: () => page.value?.title ?? '',
+  ogDescription: () => page.value?.description ?? '',
+  twitterTitle: () => page.value?.title ?? '',
+  twitterDescription: () => page.value?.description ?? '',
+  ...(coverUrl.value
+    ? {
+        ogImage: () => coverUrl.value,
+        twitterImage: () => coverUrl.value,
+        ogImageAlt: () => page.value?.title ?? '',
+        twitterImageAlt: () => page.value?.title ?? '',
+      }
+    : {}),
 })
 </script>
 
