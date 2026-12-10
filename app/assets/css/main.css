@@ -1,12 +1,6 @@
 @import './themes.css';
 
-/* ==========================================================================
-   Fonts
-   - Victor Mono: self-hosted (dominant voice). One family, normal + italic.
-   - Fraunces: provisioned & self-hosted by @nuxt/fonts (see nuxt.config.ts).
-   ========================================================================== */
-/* Served from /public/fonts (stable, unhashed URLs) so the Regular woff2 can be
-   <link rel=preload>-ed in app.vue - a hashed ~/assets URL couldn't be. */
+/* Victor Mono is kept self-hosted strictly for the HeroAsciiLogo canvas metrics. */
 @font-face {
   font-family: 'Victor Mono';
   font-style: normal;
@@ -16,94 +10,40 @@
     url('/fonts/VictorMono-Regular.woff2') format('woff2'),
     url('/fonts/VictorMono-Regular.woff') format('woff');
 }
-@font-face {
-  font-family: 'Victor Mono';
-  font-style: italic;
-  font-weight: 100 700;
-  font-display: swap;
-  src:
-    url('/fonts/VictorMono-Italic.woff2') format('woff2'),
-    url('/fonts/VictorMono-Italic.woff') format('woff');
-}
 
-/* ==========================================================================
-   Design tokens - scale + rhythm (Studio Terminal). Consumed by uno.config.ts
-   theme (text-*, radius, ease) and by hand CSS below.
-   ========================================================================== */
 :root {
-  --font-mono: 'Victor Mono', ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, Consolas, monospace;
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  --maxw: 1220px;
-  --maxw-read: 760px;
-  /* Reading measure system: text stays at a comfortable line length (--measure)
-     while media/code/tables/callouts break out to the wider reading frame
-     (--measure-wide). See the .prose grid below. */
-  --measure: 68ch;
-  --measure-wide: 900px;
-  --pad-x: clamp(1.3rem, 5vw, 4rem);
-  --nav-h: 66px;
-  --section-y: clamp(5rem, 11vw, 9.5rem);
+  --maxw: 1280px;
+  --pad-x: clamp(1.25rem, 4.5vw, 3.5rem);
+  --nav-h: 64px;
 
-  --radius: 4px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-
-  /* Easings for hand-written CSS. uno.config.ts theme.ease repeats these as
-     LITERALS on purpose: pointing the theme at var(--ease-out) made wind4 emit
-     `--ease-out: var(--ease-out)`, a self-referential cycle. Keep both in sync. */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-
-  /* hairlines (surface tones with alpha) */
-  --hair: rgb(var(--surface0) / 0.9);
-  --hair-soft: rgb(var(--surface0) / 0.55);
-  --hair-strong: rgb(var(--surface1) / 0.9);
-
-  /* Code surface - FIXED (flavour-independent). Highlighting uses one theme,
-     catppuccin-mocha (see nuxt.config), whose token colours are tuned for a dark
-     background; on the light flavours' mantle they would wash out. Pinning the
-     surface + default text to constant dark values keeps code readable in all
-     four flavours - the usual light-theme pattern.
-     These values ARE catppuccin-mocha's own: --code-bg is its editor.background
-     (#1e1e2e), --code-fg its editor.foreground (#cdd6f4), --code-bar mocha's
-     mantle. Keep them in sync if the highlight theme ever changes. */
-  --code-bg: 30 30 46; /* mocha base */
-  --code-bar: 24 24 37; /* mocha mantle */
-  --code-fg: 205 214 244; /* light default text */
-  --code-muted: 148 155 179; /* filename / lang labels - light on dark bar */
-  --code-hair: rgb(69 71 90 / 0.9);
-
-  /* fluid type scale */
-  --fs-micro: 0.72rem;
-  --fs-cap: 0.76rem;
-  --fs-sm: 0.86rem;
-  --fs-body: clamp(0.96rem, 0.92rem + 0.18vw, 1.06rem);
-  --fs-lead: clamp(1.1rem, 1rem + 0.6vw, 1.4rem);
-  --fs-h3: clamp(1.4rem, 1.12rem + 1.15vw, 2rem);
-  --fs-h2: clamp(2rem, 1.35rem + 2.9vw, 3.55rem);
-  --fs-h1: clamp(2.5rem, 1.4rem + 4.8vw, 4.75rem);
-  --fs-mark: clamp(3rem, 0.4rem + 11vw, 8.5rem);
+  /* Fixed dark code surface in both Dark and Light themes. */
+  --code-bg: 18 19 24;
+  --code-bar: 13 14 19;
+  --code-fg: 241 239 233;
+  --code-muted: 139 143 156;
+  --code-hair: 34 36 44;
 
   color-scheme: dark;
 }
-:root[data-flavor='latte'] {
+
+:root[data-theme='light'] {
   color-scheme: light;
 }
-:root[data-flavor='frappe'],
-:root[data-flavor='macchiato'],
-:root[data-flavor='mocha'] {
+
+:root[data-theme='dark'] {
   color-scheme: dark;
 }
+
 @media (prefers-color-scheme: light) {
-  :root:not([data-flavor]) {
+  :root:not([data-theme]) {
     color-scheme: light;
   }
 }
 
-/* ==========================================================================
-   Base
-   ========================================================================== */
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
@@ -111,10 +51,10 @@ html {
 
 body {
   min-height: 100svh;
-  background-color: rgb(var(--crust));
-  color: rgb(var(--text));
-  font-family: var(--font-mono);
-  line-height: 1.55;
+  background-color: rgb(var(--ground));
+  color: rgb(var(--ink));
+  font-family: var(--font-sans);
+  line-height: 1.6;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -124,14 +64,17 @@ a {
   color: inherit;
   text-decoration: none;
 }
+
 ::selection {
-  background: rgb(var(--mauve) / 0.28);
-  color: rgb(var(--text));
+  background: rgb(var(--ink) / 0.16);
+  color: rgb(var(--ink));
 }
+
 :where(:focus-visible) {
-  outline: 2px solid rgb(var(--mauve));
+  outline: 2px solid rgb(var(--ink));
   outline-offset: 2px;
 }
+
 p,
 h1,
 h2,
@@ -143,312 +86,243 @@ h6 {
 }
 
 /* ==========================================================================
-   Scroll reveal (JS-gated, reduced-motion safe). Add data-reveal to any
-   element; the v-reveal directive / reveal plugin toggles .is-in in view.
-   Stagger with style="--rd:.08s".
-   ========================================================================== */
-/* Initial hidden state only - the v-reveal plugin springs it in with motion on
-   the client. Reduced-motion / no-JS falls back to .is-in (instant show). */
-html.js [data-reveal] {
-  opacity: 0;
-  transform: translateY(22px);
-}
-html.js [data-reveal].is-in {
-  opacity: 1;
-  transform: none;
-}
-
-/* Kinetic type (KineticText): per-word / per-letter cascade unit. Words are
-   split on the client only; inter-word whitespace is preserved so lines wrap
-   and copy/select normally. `will-change` is set inline only for the duration
-   of the cascade (see kinetic.ts) - never left on the spans afterwards, so we
-   don't retain a promoted layer per word for the life of the page. */
-.kt-word {
-  display: inline-block;
-}
-
-/* Hero wordmark is fill-to-width: KineticText's JS measures the text and scales
-   the font to fill its column exactly. We pre-size here with the same width
-   ratio (~0.243 for "raz.wtf" in Victor Mono, capped at the wrap max-width) so
-   the box is already the filled height at first paint - the JS correction that
-   lands after fonts load then shifts nothing (no CLS). If the wordmark text
-   changes, the JS still fits it exactly; only this placeholder would need a new
-   ratio. */
-#hero-title {
-  font-size: min(24.3vw, calc(var(--maxw) * 0.243));
-}
-
-/* ==========================================================================
-   Page / layout transitions
-   ========================================================================== */
-/* Opacity-only, and a quick leave: the RouteWipe curtain owns the visible
-   route choreography for full-motion users (the swap happens hidden behind it),
-   while this fade is the reduced-motion / no-JS fallback. No transform, so the
-   incoming page's kinetic cascade + scroll reveals own all the vertical motion. */
-.page-enter-active {
-  transition: opacity 0.3s var(--ease);
-}
-.page-leave-active {
-  transition: opacity 0.16s var(--ease);
-}
-.page-enter-from,
-.page-leave-to {
-  opacity: 0;
-}
-
-/* ==========================================================================
-   Prose - reading views (about + project markdown). The one place hand CSS
-   earns its keep: styling markup we don't control class-by-class.
+   Prose · Long-form reading & case study body
    ========================================================================== */
 .prose {
-  color: rgb(var(--subtext1));
-  font-size: var(--fs-body);
-  line-height: 1.78;
-  max-width: var(--measure-wide);
+  color: rgb(var(--ink));
+  font-family: var(--font-sans);
+  font-size: 0.96875rem;
+  line-height: 1.68;
+  max-width: 820px;
 }
-/* @nuxt/content's <ContentRenderer> wraps all output in a single <div>. THAT
-   wrapper is the real flow container, so the breakout grid + the sibling rhythm
-   live on it - `.prose > *` only ever sees the wrapper and never the content. */
-.prose > div {
-  display: grid;
-  grid-template-columns:
-    [full-start] minmax(0, 1fr)
-    [text-start] min(var(--measure), 100%) [text-end]
-    minmax(0, 1fr) [full-end];
-  align-content: start;
+
+@media (min-width: 768px) {
+  .prose {
+    font-size: 1.03125rem;
+    line-height: 1.72;
+  }
 }
-/* text flow is centred in the reading column; wide elements break out to the
-   full frame, so media sits symmetrically around the centred text (Raz's call). */
-.prose > div > * {
-  grid-column: text-start / text-end;
-  min-width: 0;
+
+.prose > div > * + * {
+  margin-top: 1.25rem;
 }
-.prose > div > :is(figure, pre, table, hr, .callout, .figbox, img),
-.prose > div > .wide {
-  grid-column: full-start / full-end;
+
+.prose > div > :is(p, ul, ol, h2, h3, h4, blockquote) {
+  max-width: 65ch;
 }
-/* vertical rhythm (was `.prose > * + *`, which the wrapper div silently broke) */
-.prose > div > * {
-  margin-top: 1.15em;
+
+.prose > div > :is(figure, pre, table, .callout, .codeblock, .figbox, img) {
+  margin-block: 1.75rem 2.1rem;
+  width: 100%;
 }
-.prose > div > :first-child {
-  margin-top: 0;
-}
-.prose > div > :is(figure, pre, table, .callout, .figbox) {
-  margin-top: 1.9em;
-}
-.prose h1,
-.prose h2,
-.prose h3,
-.prose h4 {
-  font-family: var(--font-display);
-  font-optical-sizing: auto;
-  font-weight: 560;
-  color: rgb(var(--text));
-  letter-spacing: -0.018em;
-  line-height: 1.08;
-  text-wrap: balance;
-}
-.prose h1 {
-  font-size: var(--fs-h1);
-}
+
 .prose h2 {
-  font-size: var(--fs-h2);
-  margin-top: 2.4em;
+  margin-top: 2.75rem;
+  margin-bottom: 0.95rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 1.35rem + 0.9vw, 1.875rem);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: rgb(var(--ink));
+  scroll-margin-top: calc(var(--nav-h) + 24px);
 }
+
 .prose h3 {
-  font-size: var(--fs-h3);
-  margin-top: 1.9em;
+  margin-top: 1.85rem;
+  margin-bottom: 0.65rem;
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  color: rgb(var(--ink));
+  scroll-margin-top: calc(var(--nav-h) + 24px);
 }
+
 .prose h4 {
-  font-size: 1.15rem;
-  margin-top: 1.6em;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  color: rgb(var(--ink));
 }
-.prose :is(h1, h2, h3, h4) + * {
-  margin-top: 0.6em;
+
+.prose :is(h2, h3, h4) + * {
+  margin-top: 0.65rem;
 }
+
 .prose strong {
-  color: rgb(var(--text));
-  font-weight: 700;
+  color: rgb(var(--ink));
+  font-weight: 600;
 }
+
 .prose em {
   font-style: italic;
 }
+
 .prose a {
-  color: rgb(var(--text));
-  background-image: linear-gradient(rgb(var(--mauve)), rgb(var(--mauve)));
-  background-size: 100% 1px;
-  background-repeat: no-repeat;
-  background-position: 0 1.15em;
-  transition:
-    color 0.25s var(--ease),
-    background-position 0.25s var(--ease);
+  color: rgb(var(--ink));
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--entry-accent, var(--ink)));
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
 }
+
 .prose a:hover {
-  color: rgb(var(--mauve));
+  color: rgb(var(--entry-accent, var(--ink)));
 }
-/* Heading anchor links are auto-generated by MDC (the heading text is wrapped
-   in an <a href="#id">). Keep headings as plain Fraunces - no underline
-   gradient, inherit color - while staying deep-linkable. */
+
 .prose :is(h1, h2, h3, h4, h5, h6) a {
   color: inherit;
-  background-image: none;
   text-decoration: none;
 }
-/* preset-wind4's reset sets `list-style: none` on ul/ol, which left the
-   ::marker rules below inert and every markdown list unmarked. Restore the
-   types explicitly so the markers exist for those rules to colour. */
+
 .prose ul,
 .prose ol {
-  padding-left: 1.35em;
+  padding-left: 1.3rem;
+  color: rgb(var(--muted));
 }
+
 .prose ul {
   list-style-type: disc;
 }
+
 .prose ol {
   list-style-type: decimal;
 }
+
 .prose li + li {
-  margin-top: 0.4em;
+  margin-top: 0.4rem;
 }
-.prose ul li::marker {
-  color: rgb(var(--mauve));
+
+.prose li strong {
+  color: rgb(var(--ink));
 }
-.prose ol li::marker {
-  color: rgb(var(--overlay1));
-  font-family: var(--font-mono);
-}
+
 .prose blockquote {
-  border-left: 2px solid rgb(var(--mauve));
-  padding: 0.2em 0 0.2em 1.25em;
-  margin-block: 1.6em;
-  color: rgb(var(--text));
+  border-left: 2px solid rgb(var(--entry-accent, var(--ink)));
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  margin-block: 1.5rem;
   font-family: var(--font-display);
   font-style: italic;
-  font-weight: 420;
-  font-size: var(--fs-lead);
+  font-size: 1.2rem;
   line-height: 1.45;
+  color: rgb(var(--ink));
 }
-/* Inline code: peach on a fixed dark chip in every flavour - matching the code
-   blocks. On the light flavours' surface0 the peach dropped to ~2:1; the warm
-   accent reads cleanly on the constant dark chip instead. */
+
+/* About Q&A mode: markdown `> Question?` renders as an editorial Playfair heading with top rule. */
+.prose--qa blockquote {
+  border-left: 0;
+  border-top: 1px solid rgb(var(--rule));
+  padding: 1.85rem 0 0;
+  margin: 2.1rem 0 0.85rem;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 500;
+  font-size: 1.75rem;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: rgb(var(--ink));
+}
+
+.prose--qa blockquote p {
+  margin: 0;
+}
+
 .prose code {
   font-family: var(--font-mono);
-  font-size: 0.88em;
-  background: rgb(var(--code-bg) / 0.9);
-  color: rgb(var(--peach));
-  padding: 0.12em 0.4em;
-  border-radius: 4px;
+  font-size: 0.84em;
+  background: rgb(var(--surface));
+  border: 1px solid rgb(var(--rule));
+  color: rgb(var(--ink));
+  padding: 1px 5px;
+  border-radius: 3px;
 }
+
 .prose pre {
   background: rgb(var(--code-bg));
-  border: 1px solid var(--code-hair);
-  border-radius: var(--radius-md);
-  padding: 1.1rem 1.25rem;
+  border: 1px solid rgb(var(--code-hair));
+  padding: 1.125rem 1.25rem;
   overflow-x: auto;
-  font-size: var(--fs-sm);
-  line-height: 1.6;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: rgb(var(--code-fg));
 }
+
 .prose pre code {
   background: none;
-  color: rgb(var(--code-fg));
+  border: 0;
+  color: inherit;
   padding: 0;
+  font-size: inherit;
 }
+
 .prose hr {
   border: 0;
-  border-top: 1px solid var(--hair);
-  margin-top: 2.4em;
+  border-top: 1px solid rgb(var(--rule));
+  margin-block: 2.25rem;
 }
+
 .prose img {
   width: 100%;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--hair);
+  border: 1px solid rgb(var(--rule));
 }
+
 .prose figure {
   margin: 0;
 }
+
 .prose figcaption {
   font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  color: rgb(var(--overlay1));
-  margin-top: 0.6rem;
+  font-size: 0.71875rem;
+  color: rgb(var(--faint));
+  margin-top: 0.55rem;
   text-align: left;
 }
 
-/* Tables - full styling (there was none; markdown tables rendered raw). They
-   break out to the reading frame and scroll horizontally when too wide. */
 .prose table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-  border: 1px solid var(--hair);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-.prose thead th {
-  background: rgb(var(--surface0) / 0.5);
   font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgb(var(--subtext0));
-  font-weight: 700;
-}
-.prose th,
-.prose td {
-  padding: 0.7em 1em;
-  text-align: left;
-  border-bottom: 1px solid var(--hair);
-  vertical-align: top;
-}
-.prose tbody tr:last-child td {
-  border-bottom: 0;
-}
-.prose tbody td {
-  color: rgb(var(--subtext1));
-}
-.prose td a {
-  white-space: nowrap;
+  font-size: 0.78125rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  background: rgb(var(--surface));
+  border: 1px solid rgb(var(--rule));
+  display: block;
+  overflow-x: auto;
 }
 
-/* Accent-fill controls (primary CTA + mauve status badge) use crust text, which
-   clears AA on the light-purple mauve/lavender of the DARK flavours. In LATTE
-   mauve is a dark purple and the lavender hover is a mid periwinkle, where no
-   single label colour clears 4.5:1 on both - so give the light flavour white
-   text and a hover that DARKENS (staying dark enough for white) instead of
-   lightening to lavender. Dark flavours are already AA and untouched. */
-:root[data-flavor='latte'] .btn-primary,
-:root[data-flavor='latte'] .status-seg.bg-mauve {
-  color: #fff;
-}
-:root[data-flavor='latte'] .btn-primary:hover {
-  background: rgb(109 46 191);
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-flavor]) .btn-primary,
-  :root:not([data-flavor]) .status-seg.bg-mauve {
-    color: #fff;
+@media (min-width: 640px) {
+  .prose table {
+    display: table;
   }
-  :root:not([data-flavor]) .btn-primary:hover {
-    background: rgb(109 46 191);
-  }
+}
+
+.prose thead th {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  font-weight: 500;
+  color: rgb(var(--faint));
+  border-bottom: 1px solid rgb(var(--rule));
+}
+
+.prose td {
+  padding: 0.7rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid rgb(var(--rule));
+  color: rgb(var(--ink));
+  vertical-align: top;
+}
+
+.prose tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
-  html.js [data-reveal] {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
   }
 }

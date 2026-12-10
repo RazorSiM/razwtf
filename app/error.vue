@@ -1,14 +1,8 @@
 <script lang="ts" setup>
 import type { NuxtError } from '#app'
 
-// Branded, flavour-aware error page. Nuxt renders this OUTSIDE the normal
-// layout (no AppHeader/Footer), so it is self-contained - but global main.css
-// + the pre-paint data-flavor script still apply, so all 4 flavours resolve.
 const props = defineProps<{ error: NuxtError }>()
 
-// Copy comes from content/site.yml like every other surface. Verified to work
-// here: Nuxt renders error.vue through the same Suspense boundary as a page, so
-// the awaited query resolves before the branded page is sent.
 const { data: site } = await useAsyncData('site-chrome-error', () => queryCollection('site').first())
 const copy = computed(() => site.value?.error)
 
@@ -27,34 +21,44 @@ useSeoMeta({
 function goHome() {
   clearError({ redirect: '/' })
 }
+
+function goArchive() {
+  clearError({ redirect: '/archive' })
+}
 </script>
 
 <template>
-  <main class="grid min-h-screen place-items-center px-[var(--pad-x)] py-[clamp(3rem,8vw,6rem)]">
-    <div class="w-full max-w-[46rem] text-center">
-      <BrandWordmark to="/" size-class="text-[1.05rem]" class="mb-[clamp(2.5rem,6vw,4rem)]" @click="goHome" />
+  <main class="bg-ground text-ink grid min-h-screen place-items-center px-[var(--pad-x)] py-16">
+    <div class="w-full max-w-[42rem] text-center">
+      <button
+        type="button"
+        class="font-display text-ink mb-10 cursor-pointer text-[21px] font-semibold tracking-[-0.01em]"
+        @click="goHome"
+      >
+        {{ site?.brand ?? 'raz.wtf' }}
+      </button>
 
-      <p class="kicker mb-6 justify-center"><span aria-hidden="true">→</span> {{ copy?.kicker }} · {{ code }}</p>
+      <p class="text-faint mb-4 font-mono text-xs">{{ copy?.kicker }} · {{ code }}</p>
 
-      <p class="display font-700 text-mauve text-[clamp(5rem,26vw,13rem)] leading-[.9]">
+      <p class="font-display text-ink text-[clamp(4.5rem,20vw,10rem)] leading-[0.9] font-medium">
         {{ code }}
       </p>
 
-      <h1 class="display text-h2 mt-4">
+      <h1 class="font-display text-ink mt-4 text-[32px] font-medium tracking-[-0.015em] md:text-[40px]">
         {{ heading }}
       </h1>
 
-      <p class="lead text-subtext-1 mx-auto mt-5 max-w-[42ch]">
+      <p class="text-muted mx-auto mt-4 max-w-[42ch] text-[16px] leading-[1.6]">
         {{ detail }}
       </p>
 
-      <div class="mt-[clamp(2rem,5vw,3rem)] flex flex-wrap items-center justify-center gap-4">
-        <button type="button" class="btn-primary" @click="goHome">
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-6 font-mono text-xs">
+        <button type="button" class="bg-ink text-ground cursor-pointer px-4 py-2.5 font-medium" @click="goHome">
           {{ copy?.homeCta }}
         </button>
-        <NuxtLink to="/projects" class="backlink" @click="goHome">
-          <span aria-hidden="true">↳</span> {{ copy?.workCta }}
-        </NuxtLink>
+        <button type="button" class="border-ink text-ink cursor-pointer border-b pb-[2px]" @click="goArchive">
+          {{ copy?.archiveCta }}
+        </button>
       </div>
     </div>
   </main>

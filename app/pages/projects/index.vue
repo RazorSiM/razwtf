@@ -1,78 +1,46 @@
 <script lang="ts" setup>
 definePageMeta({ layout: 'default' })
 
-// The projects listing intro doc; copy in frontmatter, prose in the body.
-const { data: page } = await useAsyncData('projects-index', () => queryCollection('projectsIndex').first())
+const [{ data: intro }, { data: site }, { data: catalogue }] = await Promise.all([
+  useAsyncData('projects-index', () => queryCollection('projectsIndex').first()),
+  useAsyncData('site-projects-index', () => queryCollection('site').first()),
+  useCatalogue(),
+])
 
-// Full project list; sorted in a computed by order then date DESC (like home).
-const { data: projectData } = await useAsyncData('projects-list', () => queryCollection('projects').all())
-
-const list = computed(() =>
-  (projectData.value ?? []).toSorted(
-    (a, b) => (a.order ?? 99) - (b.order ?? 99) || +new Date(b.date) - +new Date(a.date),
-  ),
-)
-
-// Featured: explicitly flagged, else the first in order. The rest keep order.
-const featured = computed(() => list.value.find((p) => p.featured) ?? list.value[0])
-const rest = computed(() => {
-  const feat = featured.value
-  return feat ? list.value.filter((p) => p.path !== feat.path) : list.value
-})
-
-const heading = computed(() => page.value?.heading ?? page.value?.title ?? '')
-
-function accentVar(p?: { accent?: string }) {
-  return { '--accent': `var(--${p?.accent ?? 'mauve'})` }
-}
+const projectEntries = computed(() => (catalogue.value ?? []).filter((e) => e.kind === 'project'))
 
 useSeoMeta({
-  title: () => page.value?.seo?.title ?? page.value?.title,
-  description: () => page.value?.seo?.description ?? page.value?.description,
+  title: () => `${intro.value?.title ?? 'Work'} · raz.wtf`,
+  description: () => intro.value?.description ?? '',
 })
 </script>
 
 <template>
-  <div class="wrap section-y">
-    <!-- ================= HEADER ================= -->
-    <header class="mb-[clamp(2.5rem,5vw,4rem)] max-w-[var(--maxw-read)]">
-      <SectionMarker
-        v-reveal
-        class="mb-[clamp(1.5rem,3vw,2.25rem)]"
-        :n="page?.marker.n ?? ''"
-        :label="page?.marker.label ?? ''"
-        :note="page?.marker.note ?? ''"
-      />
+  <div>
+    <section class="border-rule border-b pt-9 pb-8 md:pt-11" aria-label="Work header">
+      <div class="wrap">
+        <div class="text-muted font-mono text-xs">
+          <NuxtLink to="/" class="border-rule text-ink border-b pb-[2px]">
+            {{ site?.entry.indexLabel ?? 'Index' }}
+          </NuxtLink>
+          <span class="text-faint mx-2">/</span>
+          <span>{{ intro?.title ?? 'Work' }}</span>
+        </div>
 
-      <div>
-        <KineticText as="h1" class="display text-h1">
-          {{ heading }}
-        </KineticText>
-        <!-- No v-else fallback on `page.description`: it is unreachable, since
-             this branch only runs when `page` is null, and TypeScript narrows it
-             to `never` there. -->
-        <div v-if="page" v-reveal class="prose mt-6" :style="{ '--rd': '.06s' }">
-          <ContentRenderer :value="page" />
+        <h1 class="font-display text-ink mt-4 text-[38px] leading-[1.06] font-medium tracking-[-0.02em] md:text-[52px]">
+          {{ intro?.heading ?? 'Work' }}
+        </h1>
+
+        <div v-if="intro" class="text-muted mt-3 max-w-[60ch] text-[15px] leading-[1.6] md:text-[16px]">
+          <ContentRenderer :value="intro" />
         </div>
       </div>
-    </header>
+    </section>
 
-    <!-- ================= FEATURED ================= -->
-    <WorkCard v-if="featured" v-reveal featured as="h2" :project="featured" :style="accentVar(featured)" />
-
-    <!-- ================= REST ================= -->
-    <div
-      v-if="rest.length"
-      class="wide:grid-cols-[1fr_1fr] mt-[clamp(1.1rem,2vw,1.6rem)] grid grid-cols-[1fr] gap-[clamp(1.1rem,2vw,1.6rem)]"
-    >
-      <WorkCard
-        v-for="(p, i) in rest"
-        :key="p.path"
-        v-reveal
-        as="h3"
-        :project="p"
-        :style="{ ...accentVar(p), '--rd': `${i * 0.08}s` }"
-      />
-    </div>
+    <section class="wrap py-8 md:py-12" aria-label="Work list">
+      <div class="border-rule border-t">
+        <ArchiveRow v-for="entry in projectEntries" :key="entry.path" :entry date-format="monthYear" />
+      </div>
+    </section>
   </div>
 </template>

@@ -1,5 +1,8 @@
 ---
 title: GMK Modern Japanese Desko
+category: keycaps
+accent: desko
+order: 6
 tags: [GMK, Keycaps, Keyboards, 3D, Design]
 date: 2020-09-30
 hero: /modernjapanesedesko/boards/2.webp

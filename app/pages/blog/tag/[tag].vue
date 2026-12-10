@@ -1,44 +1,37 @@
 <script lang="ts" setup>
+import { slugifyTag } from '~/utils/tags'
+
 definePageMeta({ layout: 'default' })
 
 const route = useRoute()
 const tagSlug = computed(() => String(route.params.tag ?? ''))
 
-const { data: allPosts } = await useAsyncData(`blog-tag-${tagSlug.value}`, () =>
-  queryCollection('posts').order('date', 'DESC').all(),
+const [{ data: site }, { data: catalogue }] = await Promise.all([
+  useAsyncData('site-blog-tag', () => queryCollection('site').first()),
+  useCatalogue(),
+])
+
+const matchingEntries = computed(() =>
+  (catalogue.value ?? []).filter((e) => e.kind === 'post' && e.tags.some((t) => slugifyTag(t) === tagSlug.value)),
 )
 
-// Published posts carrying this tag, each paired with its reading estimate -
-// same shape/logic as the blog index (see app/pages/blog/index.vue).
-const posts = computed(() =>
-  (allPosts.value ?? [])
-    .filter((p) => !p.draft && (p.tags ?? []).some((t) => slugifyTag(t) === tagSlug.value))
-    .map((p) => {
-      const text = extractText(p.body).trim()
-      const mins = text ? readingTime(text) : 0
-      return { post: p, readMin: Number.isFinite(mins) && mins >= 1 ? mins : null }
-    }),
-)
-
-if (!posts.value.length) {
+if (!matchingEntries.value.length) {
   throw createError({ statusCode: 404, statusMessage: 'No notes with this tag', fatal: true })
 }
 
-// Canonical (original-case) tag label, taken from whichever post has it.
 const tagLabel = computed(() => {
-  for (const p of allPosts.value ?? []) {
-    const match = (p.tags ?? []).find((t) => slugifyTag(t) === tagSlug.value)
+  for (const e of matchingEntries.value) {
+    const match = e.tags.find((t) => slugifyTag(t) === tagSlug.value)
     if (match) return match
   }
   return tagSlug.value
 })
 
-// Every other tag in use, for a small cross-navigation row at the foot of the list.
 const otherTags = computed(() => {
   const seen = new Map<string, string>()
-  for (const p of allPosts.value ?? []) {
-    if (p.draft) continue
-    for (const t of p.tags ?? []) {
+  for (const e of catalogue.value ?? []) {
+    if (e.kind !== 'post') continue
+    for (const t of e.tags) {
       const slug = slugifyTag(t)
       if (slug !== tagSlug.value && !seen.has(slug)) seen.set(slug, t)
     }
@@ -48,51 +41,49 @@ const otherTags = computed(() => {
 
 useSeoMeta({
   title: () => `#${tagLabel.value} · Notes · raz.wtf`,
-  description: () => `Notes tagged “${tagLabel.value}”.`,
+  description: () => `Notes tagged "${tagLabel.value}".`,
 })
 </script>
 
 <template>
-  <div class="wrap section-y">
-    <div v-reveal class="mb-[clamp(1.6rem,3.5vw,2.4rem)] flex flex-wrap items-center justify-between gap-4">
-      <BackLink to="/blog" label="All notes" />
-      <TerminalPath prompt="raz@wtf" :segments="[{ label: '~/notes', to: '/blog' }]" :leaf="`tag/${tagSlug}`" />
-    </div>
+  <div>
+    <section class="border-rule border-b pt-9 pb-8 md:pt-11" aria-label="Tag header">
+      <div class="wrap">
+        <div class="text-muted font-mono text-xs">
+          <NuxtLink to="/" class="border-rule text-ink border-b pb-[2px]">
+            {{ site?.entry.indexLabel ?? 'Index' }}
+          </NuxtLink>
+          <span class="text-faint mx-2">/</span>
+          <NuxtLink to="/blog" class="hover:text-ink">Notes</NuxtLink>
+          <span class="text-faint mx-2">/</span>
+          <span>#{{ tagLabel }}</span>
+        </div>
 
-    <SectionMarker
-      v-reveal
-      class="mb-[clamp(2.25rem,4.5vw,3.5rem)]"
-      n="→"
-      label="Notes"
-      :note="`Tagged #${tagLabel}`"
-    />
+        <h1 class="font-display text-ink mt-4 text-[38px] leading-[1.06] font-medium tracking-[-0.02em] md:text-[52px]">
+          #{{ tagLabel }}
+        </h1>
+        <p class="text-muted mt-3 font-mono text-xs">
+          {{ matchingEntries.length }} {{ matchingEntries.length === 1 ? 'note' : 'notes' }}
+        </p>
+      </div>
+    </section>
 
-    <div class="mb-[clamp(2rem,4vw,3rem)] max-w-[60ch]">
-      <KineticText as="h1" class="display text-h1"> #{{ tagLabel }} </KineticText>
-      <p v-reveal class="lead mt-4" :style="{ '--rd': '.12s' }">
-        {{ posts.length }} {{ posts.length === 1 ? 'note' : 'notes' }} tagged “{{ tagLabel }}”.
-      </p>
-    </div>
+    <section class="wrap py-8 md:py-12" aria-label="Tagged notes">
+      <div class="border-rule border-t">
+        <ArchiveRow v-for="entry in matchingEntries" :key="entry.path" :entry date-format="monthYear" />
+      </div>
 
-    <div class="border-t border-[color:var(--hair)]">
-      <NoteListRow
-        v-for="{ post, readMin } in posts"
-        :key="post.path"
-        v-reveal
-        :to="post.path"
-        :title="post.title"
-        :description="post.description"
-        :date="post.date"
-        :tags="post.tags"
-        :read-min="readMin ?? undefined"
-      />
-    </div>
-
-    <div v-if="otherTags.length" v-reveal class="mt-[clamp(2.5rem,5vw,3.5rem)] flex flex-wrap items-center gap-[.7rem]">
-      <span class="kicker text-overlay-1">Browse other tags</span>
-      <NuxtLink v-for="t in otherTags" :key="t.slug" :to="`/blog/tag/${t.slug}`" class="chip-link">
-        #{{ t.label }}
-      </NuxtLink>
-    </div>
+      <div v-if="otherTags.length" class="mt-8 flex flex-wrap items-center gap-2 font-mono text-xs">
+        <span class="text-faint mr-2">Other tags:</span>
+        <NuxtLink
+          v-for="t in otherTags"
+          :key="t.slug"
+          :to="`/blog/tag/${t.slug}`"
+          class="border-rule text-muted hover:text-ink border px-2.5 py-1"
+        >
+          {{ t.label }}
+        </NuxtLink>
+      </div>
+    </section>
   </div>
 </template>
