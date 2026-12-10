@@ -1,16 +1,5 @@
 @import './themes.css';
 
-/* Victor Mono is kept self-hosted strictly for the HeroAsciiLogo canvas metrics. */
-@font-face {
-  font-family: 'Victor Mono';
-  font-style: normal;
-  font-weight: 100 700;
-  font-display: swap;
-  src:
-    url('/fonts/VictorMono-Regular.woff2') format('woff2'),
-    url('/fonts/VictorMono-Regular.woff') format('woff');
-}
-
 :root {
   --font-sans: 'DM Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;

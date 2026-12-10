@@ -1,12 +1,12 @@
 <script lang="ts" setup>
 /* ==========================================================================
    Widescreen interactive ASCII glyph field (client-only canvas)
-   - Centres the 80x25 "raz" wordmark inside a 160x27 widescreen field of
-     procedural ambient static, framed with corner reticle brackets.
-   - Reads live Light/Dark tokens (--rule, --faint, --muted, --ink) and
-     project accents (--proj-retroguardia, --proj-noctu) off :root.
-   - Preserves idle shimmer, pointer ripple + scramble lens, wiggle reveal,
-     and prefers-reduced-motion static draw.
+   - Uses the exact 80x25 RZ tier silhouette centred inside a seamless 160x27
+     uniform-grid symbol field in IBM Plex Mono.
+   - Maps luminance tiers to density-weighted symbols (no repeated letters,
+     no per-cell font-size jitter, no rectangular seam).
+   - Reads live Light/Dark tokens (--faint, --muted, --ink) and project
+     accents (--proj-retroguardia, --proj-noctu) off :root.
    ========================================================================== */
 
 defineProps<{
@@ -14,108 +14,49 @@ defineProps<{
   caption?: string
 }>()
 
-const GRID: [string, string][] = [
-  [
-    'aarrzrazzrrzarazrzzarrzzzarrzazrrrazazzrazazazarzaaarzrzarzaaazararraazrzraazzra',
-    '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
-  ],
-  [
-    'rrzarzzzzzrarrazarzzrzrazzrazrrrzzzzaaaazrrazzrzaaazzaazzrzarrrrzzzazzazzzzarrar',
-    '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
-  ],
-  [
-    'rrrzazrzrrraraazzzzrzararzarzarzzzzrrarazrzaaazrrrrrrrazzzaaazrarrrrazazrararaar',
-    '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
-  ],
-  [
-    'azzzazrazazrazrarzzzzazrzrrraarzrzaarrrzrraarazzzzarzraararzzzaarzrzarraraarrrzr',
-    '00000000000000000000000111222222222222222222222222222222222222221000000000000000',
-  ],
-  [
-    'raazrzararrzaarrzzaaazrrzaaazaazrzzazrzzraraazazrazrzrzrazrrazzazzarrrzaazzrrzzr',
-    '00000000000000000001224443333333333333333333333333333333333333334000000000000000',
-  ],
-  [
-    'razzrrazazzzzzrrazarzzraazrazrzrrzarrrzrrzzzzzzzzarraarzararaazrrraaaarazarrzrrr',
-    '00000000000000000124333334444444444433333344444444444444443333332000000000000000',
-  ],
-  [
-    'aarraaazrzrrrrarraarrzzazzzazazaaaarrzrrrrzzrrrazrrzrzzaarzrrzzzzzrrrararzzzzarz',
-    '00000000000000002433334221111111112333333321111111111111143333410000000000000000',
-  ],
-  [
-    'aazarazarzaazzrarzrzzrarzazazrzaaaararaaaaarzzarzazrraaraaazrzazazrrrrrrzaazzzrr',
-    '00000000000000043333440000000000243333333320000000000012333332000000000000000000',
-  ],
-  [
-    'azazzazzrarrarazzaazzzazzzraaarazaaararzazrraazzrzzaaazzzzrraarzrazrazarzarzraar',
-    '00000000000000043333100000000012333342333320000000000243333420000000000000000000',
-  ],
-  [
-    'aazaaraazraraazrraazarzraarzzarrrzzazraararaarzzzraarzzrzrazazaaaraaraaazaazrrra',
-    '00000000000000033332000000001243333212333320000000012333344100000000000000000000',
-  ],
-  [
-    'raarzrarazzzaarararaaaraarzzzzarzzaarzrrrrrrzzaazrraaaazzazzrzzazrrazaazrzzrrarr',
-    '00000000000000043334100000014333341001333310000000143333210000000000000000000000',
-  ],
-  [
-    'aazaarazzzazzzrzrazraaazrzzrzzrrarraraaazzazaaaazrazzraarrrarzzazarzaarzzzraaazr',
-    '00000000000000033333410000233334210000111100000014333342000000000000000000000000',
-  ],
-  [
-    'zrrrrzazzzaazrzazzzaraaarrrraaazaazzrazzararrrarrzarrazazzrrzzrarzzaararaazzzazz',
-    '00000000000000002433334414333321000000000000001233333200000000000000000000000000',
-  ],
-  [
-    'raaaaararzzarzaazrrrzazrazrzzzraraaazzrraazaaarazzrarrazaarazrzzzrzzzzrzrzrazzzz',
-    '00000000000000000124333333333444444444442210014333344000000000000000000000000000',
-  ],
-  [
-    'aarararrrrzraaarzzazaaaaaaaazaaaarzzarazaazzzrzrrrrzraazazaazarzzzazaarrzrzazaar',
-    '00000000000000000001243333333333333333333311243333210000000000000000000000000000',
-  ],
-  [
-    'arzazaazraarazzrzazzzzzzarzrzzaaaaaazraarzrazzrrzrzaazzarzzzzzazrrrrarrzrarzazar',
-    '00000000000000000001233334222222222222222114333341000000000000000000000000000000',
-  ],
-  [
-    'arrrazaazrrzaazzrzrzzrzzaarraarzaarazzrzrzzzrazarrrrrzraaaaarraaarazrzzazzazzraz',
-    '00000000000000000023333321000000000000001433333200000000000000000000000000000000',
-  ],
-  [
-    'zarrrrrrarzzrzrraaaazaazrarzzazzzrrzarrazzazaazzrzzaaaaaazarrazarrarrrazarrarzza',
-    '00000000000000001433334100000000000000144333321111111111111111100000000000000000',
-  ],
-  [
-    'aaarrarzaarrraaaazazzrzaazrrrrrarrararazzraaaarzazrrzzrazarzazzrazzarazzaarrrazz',
-    '00000000000000023333320000000000000001233333444444444444444444442000000000000000',
-  ],
-  [
-    'aararzaaaarrrzrrzzaarazzazaazrarzrzrzzazazzzzzaarrraazzazaaarzrzazaaazzzzarrzarz',
-    '00000000000000043334100000000000000001333333333333333333333333334000000000000000',
-  ],
-  [
-    'rzzrzrraaazazrrrzrarzrzrzarzrzrazazaaazrrzrzaazrazzzzrarrrazraaaarrrzzarazraazzr',
-    '00000000000000014211000000000000000000212222222222222222222222221000000000000000',
-  ],
-  [
-    'zaazzaaarrzzzarzrzrrrzrzzzzzrrrzrzzzrrarazrzzrzzzzarrzazaazrrzzrarrrarrrazzzzzrr',
-    '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
-  ],
-  [
-    'aarrrazzzarrrrzzzrzraaazrzzzzaazrrazrzrzaaarzarzzzaraaarrzzrzaazrrzzazararaaarrr',
-    '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
-  ],
-  [
-    'rzrrzraraaaarzarzazrrzrrzazarrrazaararraazrzzrrarazzzzazazaraaazrzzazzzrzrrarraz',
-    '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
-  ],
-  [
-    'aazazzrzraarzrrrzaarazarzzzzrrzaraararrrazzarazzaarzzraarrzzraazaaarazrrarraaazr',
-    '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
-  ],
+const TIER_ROWS: string[] = [
+  '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '00000000000000000000000111222222222222222222222222222222222222221000000000000000',
+  '00000000000000000001224443333333333333333333333333333333333333334000000000000000',
+  '00000000000000000124333334444444444433333344444444444444443333332000000000000000',
+  '00000000000000002433334221111111112333333321111111111111143333410000000000000000',
+  '00000000000000043333440000000000243333333320000000000012333332000000000000000000',
+  '00000000000000043333100000000012333342333320000000000243333420000000000000000000',
+  '00000000000000033332000000001243333212333320000000012333344100000000000000000000',
+  '00000000000000043334100000014333341001333310000000143333210000000000000000000000',
+  '00000000000000033333410000233334210000111100000014333342000000000000000000000000',
+  '00000000000000002433334414333321000000000000001233333200000000000000000000000000',
+  '00000000000000000124333333333444444444442210014333344000000000000000000000000000',
+  '00000000000000000001243333333333333333333311243333210000000000000000000000000000',
+  '00000000000000000001233334222222222222222114333341000000000000000000000000000000',
+  '00000000000000000023333321000000000000001433333200000000000000000000000000000000',
+  '00000000000000001433334100000000000000144333321111111111111111100000000000000000',
+  '00000000000000023333320000000000000001233333444444444444444444442000000000000000',
+  '00000000000000043334100000000000000001333333333333333333333333334000000000000000',
+  '00000000000000014211000000000000000000212222222222222222222222221000000000000000',
+  '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '00000000000000000000000000000000000000000000000000000000000000000000000000000000',
 ]
+
+const TIER_RAMPS: Record<number, string> = {
+  0: '····....::',
+  1: '::-~',
+  2: '+=/\\',
+  3: '###%*+=',
+  4: '*+=#',
+}
+
+const TIER_ALPHA: Record<number, number> = {
+  0: 0.35,
+  1: 0.62,
+  2: 0.82,
+  3: 1,
+  4: 0.86,
+}
 
 function triplet(name: string): number[] {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
@@ -153,70 +94,52 @@ onMounted(() => {
   let disposed = false
   const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   reduce = REDUCE
-  const MONO = '"Victor Mono", ui-monospace, "Cascadia Code", Menlo, monospace'
-  const WEIGHT = 600
+  const MONO = '"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace'
+  const WEIGHT = 500
 
-  const GROWS = GRID.length
-  const GCOLS = GRID[0]![0]!.length
+  const GROWS = TIER_ROWS.length
+  const GCOLS = TIER_ROWS[0]!.length
   const COLS = 160
   const FROWS = 27
   const COFF = Math.floor((COLS - GCOLS) / 2)
   const ROFF = Math.floor((FROWS - GROWS) / 2)
   const N = FROWS * COLS
 
-  ctx.font = `500 100px ${MONO}`
+  ctx.font = `${WEIGHT} 100px ${MONO}`
   const ADV = ctx.measureText('a').width / 100 || 0.6
-  const LH = 1.04
+  const LH = 1.08
 
-  const CHAR: string[] = Array.from({ length: N }, () => '')
+  const CHAR: string[] = Array.from({ length: N }, () => '·')
   const TIER = new Uint8Array(N)
   const RAND = new Float32Array(N)
   const SPD = new Float32Array(N)
   const SPARK = new Float32Array(N)
-  const SCALE = new Float32Array(N)
-  const BUCKET = new Uint8Array(N)
   const REVEALT = new Float32Array(N)
-  const REVEAL_MS = 1100
-  const NBUCKETS = 8
-  const PAD = 'arz01<>{}*+=#/.:'
-
-  function scaleForBucket(b: number) {
-    return 0.84 + ((b + 0.5) / NBUCKETS) * 0.34
-  }
+  const REVEAL_MS = 1000
 
   ;(function build() {
     let i = 0
     for (let r = 0; r < FROWS; r++) {
       const gr = r - ROFF
       const inRow = gr >= 0 && gr < GROWS
-      const chars = inRow ? GRID[gr]![0]! : null
-      const tiers = inRow ? GRID[gr]![1]! : null
+      const tiers = inRow ? TIER_ROWS[gr]! : null
       for (let c = 0; c < COLS; c++) {
         const gc = c - COFF
         const inCol = gc >= 0 && gc < GCOLS
-        if (inRow && inCol && chars && tiers) {
-          CHAR[i] = chars.charAt(gc)
-          TIER[i] = tiers.charCodeAt(gc) - 48
-        } else {
-          CHAR[i] = PAD.charAt((Math.random() * PAD.length) | 0)
-          const rr = Math.random()
-          TIER[i] = rr < 0.72 ? 0 : rr < 0.92 ? 1 : 2
-        }
+        const tier = inRow && inCol && tiers ? tiers.charCodeAt(gc) - 48 : 0
+        TIER[i] = tier
+        const ramp = TIER_RAMPS[tier] ?? TIER_RAMPS[0]!
+        CHAR[i] = ramp.charAt((Math.random() * ramp.length) | 0)
         RAND[i] = Math.random()
-        SPD[i] = 0.5 + Math.random() * 1.4
+        SPD[i] = 0.5 + Math.random() * 1.3
         SPARK[i] = Math.random()
-        SCALE[i] = 0.84 + Math.random() * 0.34
-        let b = (((SCALE[i]! - 0.84) / 0.34) * NBUCKETS) | 0
-        if (b < 0) b = 0
-        if (b > NBUCKETS - 1) b = NBUCKETS - 1
-        BUCKET[i] = b
         REVEALT[i] = ((c / COLS) * 0.62 + RAND[i]! * 0.38) * REVEAL_MS
         i++
       }
     }
   })()
 
-  const SCR = 'raz01</>{}*+=#'.split('')
+  const SCR = '#%*+=/\\:-·'.split('')
 
   const COL: number[][] = [
     [128, 128, 128],
@@ -231,15 +154,14 @@ onMounted(() => {
   let BRIGHT = [241, 239, 233]
 
   function readColors() {
-    const rule = triplet('--rule')
     const faint = triplet('--faint')
     const muted = triplet('--muted')
     const ink = triplet('--ink')
-    COL[0] = rule
+    COL[0] = faint
     COL[1] = faint
     COL[2] = muted
     COL[3] = ink
-    COL[4] = muted
+    COL[4] = ink
     ACCENT = triplet('--proj-retroguardia')
     ACCENT2 = triplet('--proj-noctu')
     BRIGHT = ink
@@ -251,10 +173,10 @@ onMounted(() => {
   let cellW = 7
   let cellH = 12
   let fontSize = 11
+  let fontStr = `${WEIGHT} 11px ${MONO}`
   let dpr = 1
   let cssW = 1100
   let cssH = 300
-  const FONTS: string[] = Array.from({ length: NBUCKETS }, () => '')
 
   function measure() {
     dpr = Math.min(window.devicePixelRatio || 1, 2)
@@ -263,6 +185,7 @@ onMounted(() => {
     cellW = fontSize * ADV
     cellH = fontSize * LH
     cssH = Math.round(cellH * FROWS)
+    fontStr = `${WEIGHT} ${fontSize.toFixed(2)}px ${MONO}`
     canvas.width = Math.round(cssW * dpr)
     canvas.height = Math.round(cssH * dpr)
     canvas.style.width = `${cssW}px`
@@ -270,7 +193,7 @@ onMounted(() => {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.textBaseline = 'middle'
     ctx.textAlign = 'center'
-    for (let b = 0; b < NBUCKETS; b++) FONTS[b] = `${WEIGHT} ${(fontSize * scaleForBucket(b)).toFixed(1)}px ${MONO}`
+    ctx.font = fontStr
   }
 
   let pcol = -999
@@ -350,9 +273,9 @@ onMounted(() => {
     const revealing = rev < REVEAL_MS + 80
 
     ctx.clearRect(0, 0, cssW, cssH)
+    ctx.font = fontStr
     const aMix = 0.5 + 0.5 * Math.sin(t * 0.6)
 
-    let lastB = -1
     let i = 0
     for (let r = 0; r < FROWS; r++) {
       const yc = r * cellH + cellH / 2
@@ -364,16 +287,17 @@ onMounted(() => {
         let tint = 0
         let ox = 0
         let oy = 0
-        let alpha = tier <= 1 ? 0.55 : tier === 2 ? 0.78 : 1
+        let alpha = TIER_ALPHA[tier] ?? 0.35
 
         const s = 0.5 + 0.5 * Math.sin(t * SPD[i]! + RAND[i]! * TAU)
-        if (tier >= 3) glow += 0.06 + 0.16 * s
-        else glow += 0.04 * s
+        if (tier >= 3) glow += 0.06 + 0.14 * s
+        else if (tier === 0) alpha *= 0.8 + 0.35 * s
+        else glow += 0.05 * s
 
-        if (SPARK[i]! > 0.88) {
+        if (SPARK[i]! > 0.89) {
           let pulse = Math.sin(t * 0.8 + SPARK[i]! * 57.0)
           pulse = pulse > 0 ? pulse * pulse * pulse * pulse : 0
-          tint += 0.55 * pulse * ((SPARK[i]! - 0.88) / 0.12)
+          tint += 0.55 * pulse * ((SPARK[i]! - 0.89) / 0.11)
         }
 
         if (pActive) {
@@ -385,11 +309,12 @@ onMounted(() => {
             infl *= infl
             glow += infl * 0.85
             tint += infl * 0.85
+            alpha = Math.max(alpha, 0.45 + infl * 0.55)
             const ang = Math.atan2(dyp, dxp)
-            const ripple = Math.sin(pd * 0.9 - t * 7) * infl * cellW * 0.55
+            const ripple = Math.sin(pd * 0.9 - t * 7) * infl * cellW * 0.5
             ox = Math.cos(ang) * ripple
             oy = Math.sin(ang) * ripple
-            if (infl > 0.5) ch = SCR[(Math.floor(t * 18) + i * 7) % SCR.length]!
+            if (infl > 0.45) ch = SCR[(Math.floor(t * 16) + i * 7) % SCR.length]!
           }
         }
 
@@ -431,12 +356,7 @@ onMounted(() => {
           col = `rgb(${cr | 0},${cg | 0},${cb | 0})`
         }
 
-        const fa = alpha * edgeFade(r, c)
-        if (BUCKET[i] !== lastB) {
-          lastB = BUCKET[i]!
-          ctx.font = FONTS[lastB]!
-        }
-        ctx.globalAlpha = fa
+        ctx.globalAlpha = alpha * edgeFade(r, c)
         ctx.fillStyle = col
         ctx.fillText(ch, xc + ox, yc + oy)
       }
@@ -449,18 +369,14 @@ onMounted(() => {
   function drawStatic() {
     measure()
     ctx.clearRect(0, 0, cssW, cssH)
-    let lastB = -1
+    ctx.font = fontStr
     let i = 0
     for (let r = 0; r < FROWS; r++) {
       const yc = r * cellH + cellH / 2
       for (let c = 0; c < COLS; c++, i++) {
         const xc = c * cellW + cellW / 2
         const tier = TIER[i]!
-        if (BUCKET[i] !== lastB) {
-          lastB = BUCKET[i]!
-          ctx.font = FONTS[lastB]!
-        }
-        ctx.globalAlpha = (tier <= 1 ? 0.55 : tier === 2 ? 0.78 : 1) * edgeFade(r, c)
+        ctx.globalAlpha = (TIER_ALPHA[tier] ?? 0.35) * edgeFade(r, c)
         ctx.fillStyle = COLSTR[tier]!
         ctx.fillText(CHAR[i]!, xc, yc)
       }
@@ -487,7 +403,7 @@ onMounted(() => {
 
   if (document.fonts && document.fonts.load) {
     document.fonts
-      .load('600 100px "Victor Mono"')
+      .load('500 100px "IBM Plex Mono"')
       .then(() => document.fonts.ready)
       .catch(() => {})
       .then(start, start)
