@@ -2,6 +2,25 @@
 title: 'From Hono and Redis to Rust and Postgres: building Libris'
 date: 2026-12-09
 description: How I built Libris as a self-hosted ebook manager in TypeScript and Hono, then rewrote the backend in Rust with PostgreSQL as the only dependency.
+category: software
+accent: libris
+featured: true
+order: 3
+cardImage: /blog/libris-and-libris-rs/library-grid.webp
+ctaLabel: Read build log
+specs:
+  - label: Scale
+    value: 100,000 books benchmarked
+  - label: Footprint
+    value: 24.1 MiB idle RAM
+  - label: Stack
+    value: Rust, Axum, Postgres, Vue 3
+stack: [Rust, Axum 0.8, SQLx, Postgres 17, Vue 3]
+repos:
+  - label: libris
+    url: https://github.com/RazorSiM/libris
+  - label: libris-rs
+    url: https://github.com/RazorSiM/libris-rs
 tags: [Rust, TypeScript, Postgres, Self-Hosting]
 cover: /blog/libris-and-libris-rs/cover.webp
 draft: false

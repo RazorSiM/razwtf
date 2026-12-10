@@ -5,9 +5,6 @@ definePageMeta({
 
 const route = useRoute()
 
-// Resolve a standalone page (e.g. /about) from the `pages` collection.
-// The dedicated /about route (about.vue) still takes precedence over this
-// catch-all via Nuxt file-based routing.
 const { data: page } = await useAsyncData(`page-${route.path}`, () => queryCollection('pages').path(route.path).first())
 
 if (!page.value) {
@@ -16,5 +13,12 @@ if (!page.value) {
 </script>
 
 <template>
-  <ProseDocument v-if="page" :value="page" />
+  <article v-if="page" class="wrap py-12">
+    <h1 v-if="page.title" class="font-display text-ink mb-6 text-[40px] font-medium tracking-[-0.02em]">
+      {{ page.title }}
+    </h1>
+    <div class="prose">
+      <ContentRenderer :value="page" />
+    </div>
+  </article>
 </template>

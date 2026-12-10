@@ -1,110 +1,126 @@
 <script lang="ts" setup>
+import type { TocItem } from '~/components/ui/EntryToc.vue'
+import { ABOUT_SOCIALS, isExternal } from '~/utils/constants'
+
 definePageMeta({ layout: 'default' })
 
-// Dedicated /about page - takes precedence over the [...slug].vue catch-all.
-// Editorial masthead (monogram + name + role + socials) then the Q&A "story"
-// rendered from content/about.md via <ContentRenderer>. Every string on the
-// page comes from that file's frontmatter or body (raz-edg).
-const { data: page } = await useAsyncData('about', () => queryCollection('about').first())
-const { data: site } = await useAsyncData('site-chrome-about', () => queryCollection('site').first())
+const [{ data: page }, { data: site }] = await Promise.all([
+  useAsyncData('about-page', () => queryCollection('about').first()),
+  useAsyncData('site-chrome-about', () => queryCollection('site').first()),
+])
 
-if (!page.value) throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: true })
+const qaContainer = ref<HTMLElement | null>(null)
+const tocLinks = ref<TocItem[]>([])
+const activeId = ref<string | null>(null)
+
+function slugifyQuestion(text: string) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
+onMounted(() => {
+  const container = qaContainer.value
+  if (container) {
+    const quotes = container.querySelectorAll('blockquote')
+    const items: TocItem[] = []
+    quotes.forEach((bq, idx) => {
+      const text = (bq.textContent ?? '').trim()
+      if (!text) return
+      const id = slugifyQuestion(text) || `q-${idx + 1}`
+      bq.id = id
+      items.push({ id, text })
+    })
+    tocLinks.value = items
+    activeId.value = items[0]?.id ?? null
+  }
+
+  function onScroll() {
+    const linePos = window.innerHeight * 0.28
+    let current: string | null = tocLinks.value[0]?.id ?? null
+    for (const link of tocLinks.value) {
+      const el = document.getElementById(link.id)
+      if (el && el.getBoundingClientRect().top - linePos <= 0) current = link.id
+    }
+    activeId.value = current
+  }
+  useEventListener('scroll', onScroll, { passive: true })
+  useEventListener('resize', onScroll, { passive: true })
+})
 
 useSeoMeta({
-  title: () => page.value?.seo?.title ?? page.value?.title,
-  description: () => page.value?.seo?.description ?? page.value?.description,
+  title: () => page.value?.seo?.title ?? `${page.value?.title} · raz.wtf`,
+  description: () => page.value?.description,
 })
 </script>
 
 <template>
-  <div v-if="page">
-    <!-- ================= EDITORIAL HEADER ================= -->
-    <!-- phero-flavoured top padding (mirrors the case study); no bottom pad so
-         the following section-y owns the gap. -->
-    <section class="pt-[clamp(2rem,5vw,3.5rem)] pb-0" aria-labelledby="about-title">
+  <article v-if="page">
+    <header class="border-rule border-b pt-6 pb-7 md:pt-11 md:pb-10">
       <div class="wrap">
-        <!-- eyebrow gains a leading accent bar (base shortcut has none): a real
-             decorative <span> replaces the former .eyebrow-bar::before. -->
-        <span class="eyebrow">
-          <span class="bg-mauve h-px w-[26px]" aria-hidden="true" />
-          {{ page.eyebrow }}
-        </span>
-
-        <!-- masthead: monogram avatar beside the name/role cluster -->
-        <div
-          class="dots:grid-cols-[auto_1fr] mt-[clamp(1.1rem,3vw,1.6rem)] grid grid-cols-[1fr] items-center gap-[clamp(1rem,3vw,1.6rem)]"
-        >
-          <div
-            class="bg-mantle font-display font-500 text-mauve grid aspect-square w-[clamp(64px,11vw,88px)] place-items-center rounded-md border border-[var(--hair)] text-[clamp(2.1rem,5vw,3rem)] leading-[1] italic select-none [font-optical-sizing:auto]"
-            aria-hidden="true"
-          >
-            {{ site?.author.monogram }}
-          </div>
-          <div>
-            <KineticText
-              id="about-title"
-              as="h1"
-              :balanced="false"
-              class="font-display text-[clamp(1.9rem,1.15rem+3vw,3.15rem)] leading-[1.04] font-[560] tracking-[-.018em] text-balance [font-optical-sizing:auto]"
-            >
-              {{ page.nameBefore }}<em class="font-500 text-mauve italic">{{ page.nameEm }}</em
-              >{{ page.nameAfter }}
-            </KineticText>
-            <p class="text-subtext-0 mt-[.6rem] font-mono text-sm tracking-[.02em]">
-              {{ page.roleBefore }}<em class="text-[rgb(var(--peach-ink))] italic">{{ page.roleEm }}</em>
-            </p>
-          </div>
+        <div class="text-muted font-mono text-[11px] md:text-xs">
+          <NuxtLink to="/" class="border-rule text-ink border-b pb-[2px]">
+            {{ site?.entry.indexLabel ?? 'Index' }}
+          </NuxtLink>
+          <span class="text-faint mx-2">/</span>
+          <span>{{ page.eyebrow }}</span>
         </div>
 
-        <p class="text-lead text-subtext-1 mt-[clamp(1.3rem,3vw,1.8rem)] max-w-[56ch] leading-[1.55]">
+        <h1
+          class="font-display text-ink mt-4 text-[36px] leading-[1.06] font-medium tracking-[-0.025em] md:mt-4.5 md:text-[56px] md:leading-[1.05]"
+        >
+          {{ page.nameBefore }}{{ page.nameEm }}{{ page.nameAfter }}
+        </h1>
+
+        <div class="text-muted mt-2.5 font-mono text-[11.5px] md:mt-3 md:text-[12.5px]">
+          {{ page.roleBefore }}{{ page.roleEm }}
+        </div>
+
+        <p class="text-muted mt-3.5 max-w-[64ch] text-[15px] leading-[1.55] md:mt-4.5 md:text-[18px]">
           {{ page.lead }}
         </p>
 
-        <div class="mt-[clamp(1.4rem,3vw,1.9rem)] flex flex-wrap gap-[.6rem]" :aria-label="page.socialsLabel">
+        <div
+          class="border-rule text-muted mt-5 flex flex-wrap gap-x-6 gap-y-2 border-t pt-4 font-mono text-[11.5px] md:mt-6 md:pt-4.5 md:text-xs"
+        >
           <a
-            v-for="s in ABOUT_SOCIALS"
+            v-for="(s, si) in ABOUT_SOCIALS"
             :key="s.key"
-            class="chip-link"
             :href="s.url"
             :target="isExternal(s.url) ? '_blank' : undefined"
             :rel="isExternal(s.url) ? 'noopener noreferrer' : undefined"
-            >{{ s.label }}</a
+            :class="si === 0 ? 'border-rule text-ink border-b pb-[2px]' : 'hover:text-ink'"
           >
+            {{ s.label }}
+          </a>
+          <a
+            v-if="site?.footer.githubUrl"
+            :href="site.footer.githubUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-ink"
+          >
+            {{ site.footer.githubLabel }}
+          </a>
         </div>
       </div>
-    </section>
+    </header>
 
-    <!-- ================= 01 · THE STORY ================= -->
-    <section class="section-y" :aria-label="page.story.label">
-      <div class="wrap">
-        <SectionMarker
-          v-reveal
-          class="mb-[clamp(2.25rem,4.5vw,3.5rem)]"
-          :n="page.story.n"
-          :label="page.story.label"
-          :note="page.story.note"
+    <div class="wrap grid grid-cols-1 gap-10 py-7 md:py-13 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-16">
+      <div class="hidden lg:block">
+        <EntryToc
+          :links="tocLinks"
+          :active-id
+          :heading="site?.entry.tocHeading ?? 'On this page'"
+          accent-css="var(--proj-noctu)"
+          :extra-links="[{ label: site?.entry.backToIndexLabel ?? 'Back to Index', to: '/', emphasized: true }]"
         />
       </div>
 
-      <!-- Reading column: prose + closing contact reveal together as one unit
-           (mirrors the former single-reveal .read). ProseDocument owns the
-           centred wrap-read measure; the contact row reuses the same measure. -->
-      <div v-reveal>
-        <ProseDocument :value="page" />
-
-        <div class="wrap-read">
-          <div
-            class="mt-[clamp(2.5rem,6vw,4rem)] flex flex-wrap items-baseline justify-between gap-[1rem] border-t border-[var(--hair)] pt-[clamp(1.6rem,4vw,2.4rem)]"
-          >
-            <span class="text-micro text-overlay-1 font-mono tracking-[.16em] uppercase">{{
-              page.contact.prompt
-            }}</span>
-            <a :href="EMAIL_URL" class="link-cta group">
-              {{ page.contact.cta }} <span class="arw" aria-hidden="true">→</span>
-            </a>
-          </div>
-        </div>
+      <div ref="qaContainer" class="prose prose--qa min-w-0" :style="{ '--entry-accent': 'var(--proj-noctu)' }">
+        <ContentRenderer :value="page" />
       </div>
-    </section>
-  </div>
+    </div>
+  </article>
 </template>

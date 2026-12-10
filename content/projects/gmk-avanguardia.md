@@ -1,5 +1,8 @@
 ---
 title: GMK Avanguardia
+category: keycaps
+accent: avanguardia
+order: 4
 tags: [GMK, Keycaps, Keyboards, 3D, Design]
 date: 2020-04-26
 hero: /avanguardia/m60.webp

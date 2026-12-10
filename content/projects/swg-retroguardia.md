@@ -153,11 +153,34 @@ gallery:
         height: 1440
 featured: true
 spotlight: true
-accent: green
+category: keycaps
+accent: retroguardia
 year: 2026
 role: 'Concept · design · 3D render'
 kicker: 'Featured · SWG · 2026 · Concept · 3D'
 order: 1
+ctaLabel: Read case study
+swatches:
+  - hex: '#2ee881'
+    label: Phosphor
+  - hex: '#242836'
+    label: Blurple-grey
+  - hex: '#5b4bd6'
+    label: Indigo
+  - hex: '#f1f1ef'
+    label: WS1
+specs:
+  - label: Profile
+    value: Cherry / SWG
+  - label: Theme
+    value: Analogue oscilloscopes
+  - label: Group buy
+    value: Nov 2026
+links:
+  - label: Discord Server
+    url: https://discord.gg/Mn2Ty3y
+  - label: Geekhack IC Thread
+    url: https://geekhack.org/index.php?topic=125844
 ---
 
 - Link to the [Discord Server](https://discord.gg/Mn2Ty3y)

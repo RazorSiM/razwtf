@@ -19,11 +19,8 @@
     "fmt:check": "oxfmt --check"
   },
   "dependencies": {
-    "@chenglou/pretext": "^0.0.8",
     "@nuxt/image": "2.0.0",
-    "@unocss/reset": "^66.7.5",
     "date-fns": "^4.4.0",
-    "motion-v": "^2.3.0",
     "reka-ui": "^2.10.1",
     "unocss": "^66.7.5"
   },
@@ -41,7 +38,6 @@
     "oxlint": "^1.75.0",
     "sitemap": "^9.0.1",
     "typescript": "^5.9.3",
-    "unocss-preset-scrollbar": "^4.0.0",
     "vize": "0.291.0",
     "vue-tsc": "^3.3.8",
     "wrangler": "^4.115.0"

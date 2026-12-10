@@ -2,6 +2,23 @@
 title: Building Noctu, a no-frills Android EPUB reader
 date: 2026-12-09
 description: Why I built an OLED-first Android EPUB reader as a companion to Libris, starting design-first in Doop, tracking the spec in beads, and shipping pure Kotlin and Jetpack Compose.
+category: software
+accent: noctu
+featured: true
+order: 2
+cardImage: /blog/building-noctu/app-screens.webp
+ctaLabel: Read build log
+specs:
+  - label: Display
+    value: OLED true-black, 1 Hz idle
+  - label: Stack
+    value: Kotlin, Jetpack Compose
+  - label: Sync
+    value: OPDS 2.0, KOReader kosync
+stack: [Kotlin, Jetpack Compose, Room, WorkManager, OPDS 2.0]
+repos:
+  - label: github.com/RazorSiM/noctu
+    url: https://github.com/RazorSiM/noctu
 tags: [Android, Kotlin, Design, Self-Hosting]
 cover: /blog/building-noctu/cover.webp
 draft: false

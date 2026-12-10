@@ -1,63 +1,73 @@
-# Global chrome. Anything a visitor reads that is not tied to one page lives
-# here: the author identity behind bylines, the footer, the furniture around
-# posts and case studies, and the error page.
+brand: raz.wtf
 
 author:
-  name: Simone “Raz” Colabufalo
+  name: Simone "Raz" Colabufalo
+  shortName: Simone Colabufalo, usually Raz.
   monogram: r
-  bio: 'Web designer & developer from Italy, Engineering Manager by day. Vue, Nuxt and lean Node backends, plus GMK keycaps rendered in Blender when the tabs get quiet. This site is the portfolio and the scratchpad. 🫡'
+  bio: Web designer & developer from Italy, Engineering Manager by day. Vue, Nuxt and lean backends, plus keycaps in Blender.
+
+nav:
+  - label: Index
+    to: /
+  - label: Software
+    to: /?cat=software
+    category: software
+  - label: Keycaps
+    to: /?cat=keycaps
+    category: keycaps
+  - label: Notes
+    to: /?cat=notes
+    category: notes
+  - label: About
+    to: /about
+
+themeToggle:
+  light: Light
+  dark: Dark
 
 footer:
-  blurb: 'Web designer & developer. Occasionally, keycaps. Emojis sprinkled throughout 🫡'
-  elsewhereHeading: Elsewhere
-  siteHeading: Site
-  links:
-    - label: Work
-      to: /projects
-    - label: About
-      to: /about
-    - label: Notes
-      to: /blog
-      requiresPosts: true
-    - label: Source on GitHub
-      to: https://github.com/RazorSiM/razwtf
-  statusLine:
-    mode: NORMAL
-    branch: main
-    path: ~/raz.wtf
-    coords: 41.9°N 12.5°E
-    flavorLabel: 'flavor:'
-  colophon:
-    left: © 2026 Simone Colabufalo · Made in Italy
-    right: Victor Mono + Fraunces · Catppuccin, four flavours
+  left: raz.wtf · Simone Colabufalo, Italy
+  githubLabel: Source on GitHub
+  githubUrl: https://github.com/RazorSiM/razwtf
+  rssLabel: RSS
 
-post:
+entry:
+  indexLabel: Index
   tocHeading: On this page
-  backLabel: All notes
-  bylinePrefix: By
+  sectionsSuffix: sections
+  expandLabel: '+ Expand'
+  collapseLabel: '- Collapse'
+  backToIndexLabel: Back to Index
+  allEntriesLabel: All entries
+  previousLabel: Previous
+  nextLabel: Next
   readSuffix: min read
-  relatedLabel: Keep reading
-  relatedNote: A blog, but not a blog
-  bioLabel: About the author
+  galleryHeading: Gallery
+  galleryAllLabel: All
+  stackLabel: 'Stack:'
+  reposLabel: 'Repos:'
+  tagsLabel: 'Tags:'
 
-project:
-  backLabel: All work
-  eyebrow: 00 · Case study
-  overview:
-    label: Overview
-    note: The write-up
-  gallery:
-    label: Gallery
-    note: Rendered on real boards
-  details:
-    label: Details
-    note: What shipped
+archive:
+  title: Archive
+  subtitle: Every software build, keycap set, and note, grouped by year.
+  jumpLabel: 'Jump to:'
+  entriesSingular: entry
+  entriesPlural: entries
+  showingPrefix: Showing
+  showingTo: to
+  showingOf: of
+  previousLabel: Previous
+  nextLabel: Next
+  pageLabel: Page
+  pageOf: of
+  emptyState: No entries match the current filter.
 
 error:
   kicker: Error
   notFoundHeading: Page not found
-  notFoundDetail: 'That route doesn’t exist. It may have moved, or it never did.'
+  notFoundDetail: "That route doesn't exist. It may have moved, or it never did."
   genericHeading: Something broke
   genericDetail: An unexpected error got in the way.
   homeCta: Back to home
-  workCta: Browse the work
+  archiveCta: Browse the archive
