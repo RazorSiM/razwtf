@@ -158,7 +158,7 @@ accent: retroguardia
 year: 2026
 role: 'Concept · design · 3D render'
 kicker: 'Featured · SWG · 2026 · Concept · 3D'
-order: 1
+order: 6
 ctaLabel: Read case study
 swatches:
   - hex: '#2ee881'

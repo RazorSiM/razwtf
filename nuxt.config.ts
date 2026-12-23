@@ -28,7 +28,19 @@ export default defineNuxtConfig({
       markdown: {
         highlight: {
           theme: 'catppuccin-mocha',
-          langs: ['bash', 'css', 'javascript', 'typescript', 'vue', 'markdown', 'kotlin', 'rust', 'sql'],
+          langs: [
+            'bash',
+            'css',
+            'javascript',
+            'typescript',
+            'vue',
+            'markdown',
+            'kotlin',
+            'rust',
+            'sql',
+            'json',
+            'python',
+          ],
         },
       },
     },

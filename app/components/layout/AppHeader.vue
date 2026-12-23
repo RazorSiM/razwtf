@@ -4,8 +4,14 @@ import { DialogContent, DialogOverlay, DialogPortal, DialogRoot, DialogTitle, Vi
 import { EMAIL_URL, pickSocials } from '~/utils/constants'
 
 const { data: site } = await useAsyncData('site-header', () => queryCollection('site').first())
+const { data: catalogue } = await useCatalogue()
 const { setTheme } = useTheme()
 const route = useRoute()
+
+const activeEntryCategory = computed(() => {
+  const entry = (catalogue.value ?? []).find((e) => e.path === route.path)
+  return entry?.category
+})
 
 const emailSocial = pickSocials('email')[0]!
 const mobileMenuOpen = ref(false)
@@ -21,8 +27,7 @@ function isNavActive(item: { to: string; category?: string }) {
   const cat = typeof route.query.cat === 'string' ? route.query.cat : undefined
   if (item.category) {
     if (route.path === '/' && cat === item.category) return true
-    if (item.category === 'software' && route.path.startsWith('/blog')) return true
-    if (item.category === 'keycaps' && route.path.startsWith('/projects')) return true
+    if (activeEntryCategory.value === item.category) return true
     return false
   }
   if (item.to === '/') {

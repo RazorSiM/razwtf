@@ -24,6 +24,10 @@
   --proj-avanguardia: 230 36 122;
   --proj-desko: 232 72 60;
   --proj-vuestarter: 66 184 131;
+  --proj-fusio: 238 134 74;
+  --proj-aureo: 214 166 78;
+  --proj-od3000: 204 142 92;
+  --proj-enga: 236 92 78;
   --accent-default: 241 239 233;
 }
 
@@ -41,6 +45,10 @@
   --proj-avanguardia: 194 22 98;
   --proj-desko: 201 48 38;
   --proj-vuestarter: 31 127 86;
+  --proj-fusio: 186 78 24;
+  --proj-aureo: 148 104 22;
+  --proj-od3000: 142 84 38;
+  --proj-enga: 184 46 36;
   --accent-default: 17 18 22;
 }
 

@@ -4,7 +4,7 @@ author:
   name: Simone "Raz" Colabufalo
   shortName: Simone Colabufalo, usually Raz.
   monogram: r
-  bio: Web designer & developer from Italy, Engineering Manager by day. Vue, Nuxt and lean backends, plus keycaps in Blender.
+  bio: Web designer & developer from Italy, Engineering Manager by day. Vue, Nuxt and Rust, plus CAD, keyboards and keycaps.
 
 nav:
   - label: Index
@@ -12,6 +12,9 @@ nav:
   - label: Software
     to: /?cat=software
     category: software
+  - label: CAD / Design
+    to: /?cat=cad
+    category: cad
   - label: Keycaps
     to: /?cat=keycaps
     category: keycaps
@@ -45,12 +48,13 @@ entry:
   galleryHeading: Gallery
   galleryAllLabel: All
   stackLabel: 'Stack:'
+  linksLabel: 'Links:'
   reposLabel: 'Repos:'
   tagsLabel: 'Tags:'
 
 archive:
   title: Archive
-  subtitle: Every software build, keycap set, and note, grouped by year.
+  subtitle: Every software build, CAD design, keycap set, and note, grouped by year.
   jumpLabel: 'Jump to:'
   entriesSingular: entry
   entriesPlural: entries

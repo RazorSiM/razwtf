@@ -2,7 +2,7 @@
 title: GMK Modern Japanese Desko
 category: keycaps
 accent: desko
-order: 6
+order: 10
 tags: [GMK, Keycaps, Keyboards, 3D, Design]
 date: 2020-09-30
 hero: /modernjapanesedesko/boards/2.webp
@@ -99,12 +99,10 @@ gallery:
       - name: Synth
         alt: Synth
         src: /modernjapanesedesko/boards/12.webp
-accent: sky
 year: 2020
 role: 'Renders'
 kicker: 'GMK · 2020 · Renders · Mousepads'
 collab: 'collab · render'
-order: 3
 ---
 
 **DISCLAIMER**: _I am not the GB Runner! I worked with [Enjoy](https://www.instagram.com/enjoymyinsec/) (the GB Runner) on this set by rendering the kits, keyboards and designing the mousepads_
