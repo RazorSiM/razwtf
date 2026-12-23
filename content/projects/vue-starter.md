@@ -32,7 +32,7 @@ accent: vuestarter
 year: 2026
 role: 'Template'
 kicker: 'Starter · 2026 · Vue · Vite'
-order: 5
+order: 8
 tech:
   ['Vue 3', 'Vite 8', 'Typescript 6', 'TanStack', 'zod 4', 'MSW 2', 'Reka UI', 'UnoCSS', 'oxc', 'Cloudflare Workers']
 links:

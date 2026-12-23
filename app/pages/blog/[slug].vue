@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { resolveAccentCss } from '~/composables/useCatalogue'
+import { CATEGORY_LABELS, resolveAccentCss } from '~/composables/useCatalogue'
 import { extractText, formatDate, readingTime } from '~/utils/formatters'
 
 definePageMeta({ layout: 'default' })
@@ -21,7 +21,7 @@ const [{ data: page }, { data: site }, { data: catalogue }] = await Promise.all(
 if (!page.value) throw createError({ statusCode: 404, statusMessage: 'Note not found', fatal: true })
 
 const accentCss = computed(() => resolveAccentCss(page.value?.accent))
-const categoryLabel = computed(() => (page.value?.category === 'software' ? 'Software' : 'Notes'))
+const categoryLabel = computed(() => CATEGORY_LABELS[page.value?.category ?? 'notes'])
 
 const tocLinks = computed<TocLink[]>(() => {
   const links = (page.value?.body as { toc?: { links?: TocLink[] } })?.toc?.links
@@ -29,6 +29,7 @@ const tocLinks = computed<TocLink[]>(() => {
 })
 
 const sidebarExtraLinks = computed(() => [
+  ...(page.value?.links ?? []).map((l) => ({ label: l.label ?? l.url, to: l.url, external: true })),
   ...(page.value?.repos ?? []).map((r) => ({ label: r.label ?? r.url, to: r.url, external: true })),
   { label: site.value?.entry.backToIndexLabel ?? 'Back to Index', to: '/', emphasized: true },
 ])
@@ -129,12 +130,27 @@ useSeoMeta({
         </p>
 
         <div
-          v-if="page.stack?.length || page.repos?.length || page.tags?.length"
+          v-if="page.stack?.length || page.links?.length || page.repos?.length || page.tags?.length"
           class="border-rule text-muted mt-4 flex flex-col justify-between gap-2 border-t pt-3 font-mono text-[10.5px] md:mt-7 md:flex-row md:flex-wrap md:gap-6 md:pt-4.5 md:text-[11.5px]"
         >
           <span v-if="page.stack?.length">
             <span class="text-faint hidden md:inline">{{ site?.entry.stackLabel }} </span>
             {{ page.stack.join(' · ') }}
+          </span>
+          <span v-if="page.links?.length">
+            <span class="text-faint">{{ site?.entry.linksLabel }} </span>
+            <template v-for="(link, li) in page.links" :key="link.url">
+              <a
+                :href="link.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-ink border-b pb-[1px] hover:opacity-80"
+                :style="{ borderBottomColor: `rgb(${accentCss})` }"
+              >
+                {{ link.label ?? link.url }}
+              </a>
+              <span v-if="li < page.links.length - 1" aria-hidden="true"> · </span>
+            </template>
           </span>
           <span v-if="page.repos?.length" class="hidden md:inline">
             <span class="text-faint">{{ site?.entry.reposLabel }} </span>

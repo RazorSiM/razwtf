@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { EntryCategory } from '~/composables/useCatalogue'
+import { isEntryCategory, type EntryCategory } from '~/composables/useCatalogue'
 import { slugifyTag } from '~/utils/tags'
 
 definePageMeta({ layout: 'default' })
@@ -18,8 +18,7 @@ type FilterKey = 'all' | EntryCategory
 
 const activeCategory = computed<FilterKey>(() => {
   const q = route.query.cat
-  if (q === 'software' || q === 'keycaps' || q === 'notes') return q
-  return 'all'
+  return isEntryCategory(q) ? q : 'all'
 })
 
 const activeTag = computed<string | null>(() => {
@@ -60,6 +59,7 @@ const allEntries = computed(() => (entries.value ?? []).toSorted((a, b) => +b.da
 const counts = computed(() => ({
   all: allEntries.value.length,
   software: allEntries.value.filter((e) => e.category === 'software').length,
+  cad: allEntries.value.filter((e) => e.category === 'cad').length,
   keycaps: allEntries.value.filter((e) => e.category === 'keycaps').length,
   notes: allEntries.value.filter((e) => e.category === 'notes').length,
 }))
@@ -164,6 +164,14 @@ useSeoMeta({
               @click="setCategory('software')"
             >
               Software ({{ counts.software }})
+            </button>
+            <button
+              type="button"
+              class="cursor-pointer pb-1 whitespace-nowrap"
+              :class="activeCategory === 'cad' ? 'border-ink text-ink border-b-[1.5px]' : 'text-muted hover:text-ink'"
+              @click="setCategory('cad')"
+            >
+              CAD / Design ({{ counts.cad }})
             </button>
             <button
               type="button"

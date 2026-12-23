@@ -2,7 +2,7 @@
 title: GMK Avanguardia
 category: keycaps
 accent: avanguardia
-order: 4
+order: 9
 tags: [GMK, Keycaps, Keyboards, 3D, Design]
 date: 2020-04-26
 hero: /avanguardia/m60.webp
@@ -110,12 +110,10 @@ gallery:
       - name: Iris
         alt: Iris
         src: /avanguardia/boards/iris.webp
-accent: lavender
 year: 2020
 role: 'Design · 3D'
 kicker: 'GMK · 2020 · Design · 3D'
 collab: 'with Johnnymalandra'
-order: 2
 ---
 
 - Link to the [Discord Server](https://discord.gg/Mn2Ty3y)

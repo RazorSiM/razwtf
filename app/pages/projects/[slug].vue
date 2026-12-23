@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import type { TocItem } from '~/components/ui/EntryToc.vue'
-import { resolveAccentCss } from '~/composables/useCatalogue'
+import { CATEGORY_LABELS, resolveAccentCss } from '~/composables/useCatalogue'
 import { formatDate } from '~/utils/formatters'
 
 definePageMeta({ layout: 'default' })
@@ -17,12 +17,7 @@ if (!page.value) throw createError({ statusCode: 404, statusMessage: 'Project no
 
 const accentCss = computed(() => resolveAccentCss(page.value?.accent))
 const isRetroguardia = computed(() => route.path.includes('retroguardia'))
-const categoryLabel = computed(() => {
-  const cat = page.value?.category
-  if (cat === 'software') return 'Software'
-  if (cat === 'notes') return 'Notes'
-  return 'Keycaps'
-})
+const categoryLabel = computed(() => CATEGORY_LABELS[page.value?.category ?? 'keycaps'])
 
 const yearLabel = computed(() => {
   if (page.value?.year) return String(page.value.year)

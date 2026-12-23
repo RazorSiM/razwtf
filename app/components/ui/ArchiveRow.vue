@@ -10,7 +10,7 @@ defineProps<{
 <template>
   <NuxtLink
     :to="entry.path"
-    class="border-rule hover:bg-surface block border-b py-3.5 md:grid md:grid-cols-[132px_1.25fr_2fr_120px_80px] md:items-center md:gap-6 md:px-2.5 md:py-4.5"
+    class="border-rule hover:bg-surface block border-b py-3.5 md:grid md:grid-cols-[132px_1.25fr_2fr_136px_80px] md:items-center md:gap-6 md:px-2.5 md:py-4.5"
   >
     <div class="flex items-center gap-3 md:contents">
       <div
@@ -43,7 +43,9 @@ defineProps<{
           {{ entry.description }}
         </span>
 
-        <div class="text-muted mt-0.5 flex items-center gap-2 font-mono text-[10.5px] md:mt-0 md:text-xs">
+        <div
+          class="text-muted mt-0.5 flex items-center gap-2 font-mono text-[10.5px] whitespace-nowrap md:mt-0 md:text-xs"
+        >
           <span
             class="inline-block h-[5px] w-[5px] shrink-0 md:h-[6px] md:w-[6px]"
             :class="entry.accentShape === 'dot' ? 'rounded-full' : ''"

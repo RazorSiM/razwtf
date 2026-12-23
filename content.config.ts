@@ -34,7 +34,7 @@ const linkSchema = z.object({
   url: z.string(),
 })
 
-const categorySchema = z.enum(['software', 'keycaps', 'notes'])
+const categorySchema = z.enum(['software', 'cad', 'keycaps', 'notes'])
 
 export default defineContentConfig({
   collections: {
@@ -89,6 +89,7 @@ export default defineContentConfig({
           galleryHeading: z.string(),
           galleryAllLabel: z.string(),
           stackLabel: z.string(),
+          linksLabel: z.string(),
           reposLabel: z.string(),
           tagsLabel: z.string(),
         }),
@@ -173,6 +174,7 @@ export default defineContentConfig({
           heading: z.string(),
           allLabel: z.string(),
           softwareLabel: z.string(),
+          cadLabel: z.string(),
           keycapsLabel: z.string(),
           notesLabel: z.string(),
         }),
@@ -248,6 +250,7 @@ export default defineContentConfig({
         ctaLabel: z.string().optional(),
         specs: z.array(specSchema).optional(),
         stack: z.array(z.string()).optional(),
+        links: z.array(linkSchema).optional(),
         repos: z.array(linkSchema).optional(),
       }),
     }),

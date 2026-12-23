@@ -1,6 +1,10 @@
 import { formatDate } from '~/utils/formatters'
 
-export type EntryCategory = 'software' | 'keycaps' | 'notes'
+export type EntryCategory = 'software' | 'cad' | 'keycaps' | 'notes'
+
+export function isEntryCategory(value: unknown): value is EntryCategory {
+  return value === 'software' || value === 'cad' || value === 'keycaps' || value === 'notes'
+}
 
 export interface EntrySpec {
   label: string
@@ -34,8 +38,9 @@ export interface CatalogueEntry {
   swatches: EntrySwatch[]
 }
 
-const CATEGORY_LABELS: Record<EntryCategory, string> = {
+export const CATEGORY_LABELS: Record<EntryCategory, string> = {
   software: 'Software',
+  cad: 'CAD / Design',
   keycaps: 'Keycaps',
   notes: 'Notes',
 }
@@ -52,6 +57,10 @@ const ACCENT_MAP: Record<string, string> = {
   desko: 'var(--proj-desko)',
   red: 'var(--proj-desko)',
   vuestarter: 'var(--proj-vuestarter)',
+  fusio: 'var(--proj-fusio)',
+  aureo: 'var(--proj-aureo)',
+  od3000: 'var(--proj-od3000)',
+  enga: 'var(--proj-enga)',
 }
 
 export function resolveAccentCss(accent?: string | null): string {

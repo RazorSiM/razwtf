@@ -3,11 +3,11 @@ title: Home
 description: Simone “Raz” Colabufalo, web designer and developer from Italy.
 seo:
   title: raz.wtf · Simone Colabufalo, Web Designer & Developer
-  description: "I'm Simone (Raz), an Engineering Manager and Tech Lead from Italy. I build fast self-hosted tools in Vue, Rust and Kotlin, and design mechanical keycap sets in Blender."
+  description: "I'm Simone (Raz), an Engineering Manager and Tech Lead from Italy. I build fast self-hosted tools in Vue, Rust and Kotlin, and design keyboards, furniture and keycap sets in CAD and Blender."
 
 hero:
-  headline: Software built lean, keycaps built to touch.
-  lead: "I'm Simone (Raz), an Engineering Manager and Tech Lead from Italy. I build fast self-hosted tools in Vue, Rust and Kotlin, and design mechanical keycap sets in Blender."
+  headline: Software built lean, objects built to touch.
+  lead: "I'm Simone (Raz), an Engineering Manager and Tech Lead from Italy. I build fast self-hosted tools in Vue, Rust and Kotlin, and design keyboards, furniture and keycap sets in CAD and Blender."
   coords: 41.9°N 12.5°E · Italy
   fieldCaption: Interactive glyph field, pointer reactive
   mobileFieldCaption: Glyph field
@@ -16,6 +16,7 @@ filters:
   heading: Selected work and build logs
   allLabel: All
   softwareLabel: Software
+  cadLabel: CAD / Design
   keycapsLabel: Keycaps
   notesLabel: Notes
 

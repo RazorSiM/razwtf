@@ -5,7 +5,7 @@ description: How I built Libris as a self-hosted ebook manager in TypeScript and
 category: software
 accent: libris
 featured: true
-order: 3
+order: 7
 cardImage: /blog/libris-and-libris-rs/library-grid.webp
 ctaLabel: Read build log
 specs:

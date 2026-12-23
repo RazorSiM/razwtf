@@ -5,7 +5,7 @@ description: Why I built an OLED-first Android EPUB reader as a companion to Lib
 category: software
 accent: noctu
 featured: true
-order: 2
+order: 4
 cardImage: /blog/building-noctu/app-screens.webp
 ctaLabel: Read build log
 specs:

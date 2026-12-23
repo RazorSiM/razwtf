@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { EntryCategory } from '~/composables/useCatalogue'
+import { isEntryCategory, type EntryCategory } from '~/composables/useCatalogue'
 import { CHIP_SOCIALS, isExternal } from '~/utils/constants'
 
 definePageMeta({ layout: 'default' })
@@ -16,8 +16,7 @@ type FilterKey = 'all' | EntryCategory
 
 const activeFilter = computed<FilterKey>(() => {
   const q = route.query.cat
-  if (q === 'software' || q === 'keycaps' || q === 'notes') return q
-  return 'all'
+  return isEntryCategory(q) ? q : 'all'
 })
 
 function setFilter(next: FilterKey) {
@@ -34,13 +33,14 @@ const allEntries = computed(() => entries.value ?? [])
 const counts = computed(() => ({
   all: allEntries.value.length,
   software: allEntries.value.filter((e) => e.category === 'software').length,
+  cad: allEntries.value.filter((e) => e.category === 'cad').length,
   keycaps: allEntries.value.filter((e) => e.category === 'keycaps').length,
   notes: allEntries.value.filter((e) => e.category === 'notes').length,
 }))
 
 const featuredEntries = computed(() => {
   if (activeFilter.value === 'all') {
-    return allEntries.value.filter((e) => e.featured).slice(0, 3)
+    return allEntries.value.filter((e) => e.featured).slice(0, 4)
   }
   return allEntries.value.filter((e) => e.category === activeFilter.value)
 })
@@ -65,6 +65,7 @@ const filterTabs = computed(() => {
   return [
     { key: 'all' as const, label: `${f.allLabel} (${counts.value.all})` },
     { key: 'software' as const, label: `${f.softwareLabel} (${counts.value.software})` },
+    { key: 'cad' as const, label: `${f.cadLabel} (${counts.value.cad})` },
     { key: 'keycaps' as const, label: `${f.keycapsLabel} (${counts.value.keycaps})` },
     {
       key: 'notes' as const,
